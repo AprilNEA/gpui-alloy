@@ -2,6 +2,8 @@
 
 Use the validated snapshot [gpui-alloy/20261003.2](https://github.com/AprilNEA/gpui-alloy/tree/gpui-alloy/20261003.2), which identifies S `9d59ea617d75d02e4645eefd22844235431138c8`. For Git dependencies and exports, pin that full commit SHA. The `main` branch also carries later documentation commits and acceptance records.
 
+The 2026-11-30 synchronization moves U to Zed `a733bee2450c64be92a98624aab0211795ceb3ab` and carries GPUI-001 through GPUI-006 and GPUI-010 through GPUI-012, and adds GPUI-013. GPUI-007, GPUI-008, and GPUI-009 are not carried. The new S passed the standalone checks except one upstream release-mode failure; it has no snapshot tag until a consumer accepts it. See the [20261130 sync record](#20261130-sync-record).
+
 GPUI-012 passed local standalone and consumer acceptance on 2026-10-04. The signed local snapshot tag `gpui-alloy/20261004.1` identifies S `1a77576c8ef715f2ceaece8af18017cb360434c9`. The new source, standalone, and consumer refs have not been pushed. The published release remains `gpui-alloy/20261003.2`.
 
 ## Repository roles
@@ -25,10 +27,10 @@ The source notices that link to this document remain valid. Keep those notices u
 
 | Symbol | Meaning | Current value |
 | --- | --- | --- |
-| U | Fixed upstream baseline in the full source repository. | `4c841aaf1c4fa613e89a5d77096523d0ff593b56` |
-| D | Full source integration commit containing the downstream patches. | `f7ecd66e516734656bf72e2b6f876ec6d977c633`, local only. |
-| S | Independently versioned standalone commit projected from D. | `1a77576c8ef715f2ceaece8af18017cb360434c9`, local only. |
-| V | Consumer commit that imports an export of S. | `dbc4f20bb1ccc851b1be48cbb2e0ff74415360c8`, local only. |
+| U | Fixed upstream baseline in the full source repository. | `a733bee2450c64be92a98624aab0211795ceb3ab` |
+| D | Full source integration commit containing the downstream patches. | `586ca1f1bcfba933096515a63a8b408a4e392468`, local only. |
+| S | Independently versioned standalone commit projected from D. | Recorded in the [20261130 sync record](#20261130-sync-record); local only. |
+| V | Consumer commit that imports an export of S. | None yet. The previous V `dbc4f20bb1ccc851b1be48cbb2e0ff74415360c8` imports the GPUI-012 snapshot. |
 
 U must be an ancestor of D in `AprilNEA/zed`. D → S is a source projection, not a Git ancestry relationship. S → V is a fixed Git tree export followed by a consumer import.
 
@@ -169,24 +171,27 @@ The verifier obtains fresh locked Cargo metadata with all consumer features enab
 
 ## Current patch ledger
 
-AprilNEA maintains all twelve patches. D contains all twelve topics. GPUI-001 through GPUI-011 are published in `AprilNEA/zed`; GPUI-012 remains local. The earlier acceptance record links the published branches' remote verification evidence.
+AprilNEA maintains all thirteen patches. D contains ten topics: GPUI-001 through GPUI-006 and GPUI-010 through GPUI-013. The table lists the topic heads rebased onto the current U. These heads are local until an explicit push; the published branches in `AprilNEA/zed` still point at the 2026-10-03 heads, which the earlier acceptance record links.
+
+GPUI-007, GPUI-008, and GPUI-009 remain at their 2026-10-03 heads on the previous U and are not in D. Upstream rewrote scene batching between the two baselines ([#65814](https://github.com/zed-industries/zed/pull/65814), [#66810](https://github.com/zed-industries/zed/pull/66810), [#66811](https://github.com/zed-industries/zed/pull/66811), [#67311](https://github.com/zed-industries/zed/pull/67311)). GPUI-007 must be redesigned on the new draw-order model before GPUI-008 and GPUI-009 can follow. Consumers that need these materials stay on the previous snapshot.
 
 Unless a dependency is listed, each topic is based on U. GPUI-005 does not depend on GPUI-003. GPUI-010 contains the native popup adaptation and a later hidden-popup lifecycle fix.
 
 | Patch | Source branch | Signed topic head | Dependency |
 | --- | --- | --- | --- |
-| GPUI-001 | `fix/gpui-cancel-pending-activation` | `9710df14519e1fedee1bdd8d16d57e712bcfb23c` | None. |
-| GPUI-002 | `fix/gpui-interceptor-propagation` | `98c107d7bcc00df80a64ca68385aaf332943a99a` | None. |
-| GPUI-003 | `test/gpui-accessibility-window` | `0f31f3c56aa6cad679d2de3c36ec838d09610ea9` | None. |
-| GPUI-004 | `fix/gpui-spring-clock` | `a1ab296fcd88f01900cc616d2b934564c95bf8c3` | None. |
-| GPUI-005 | `feat/gpui-inert` | `d09c26a6bf798eccc23e277450e1e8614f088a50` | None. |
-| GPUI-006 | `feat/gpui-autoscroll-on-focus` | `445e4f9af7b6da4b3dcd52db4e0374a7a8a9942d` | GPUI-005. |
-| GPUI-007 | `feat/gpui-ordered-backdrop` | `1f55d0eaf4b55a88316ee1b4fb30bdb9a564e5d0` | None. |
-| GPUI-008 | `feat/gpui-continuous-quad` | `91f103447160b013c67e74f60204f1dadd039b74` | GPUI-007. |
-| GPUI-009 | `local/gpui-inactive-clear` | `271ec2547b5f81740cd1f1855ec647e50b98a852` | GPUI-008, including GPUI-007. |
-| GPUI-010 | `local/gpui-010-native-popup` | `459b3648bf99f6cc5cd149a6d3e695bb476f3fec` | None. |
-| GPUI-011 | `local/gpui-011-popup-decorations` | `02c9bcf88b50768302b3ba95ca1cc8f52d345576` | None. |
-| GPUI-012 | `fix/gpui-accessibility-focus-forwarding` | `c13304e585f6442da5b22cf45198c16fa6aa2185` | None; local only. |
+| GPUI-001 | `fix/gpui-cancel-pending-activation` | `ecd0a170145b9b9481015e5a5c8c5e65bd40ba42` | None. |
+| GPUI-002 | `fix/gpui-interceptor-propagation` | `d1b471d47a922d6c060548803aecc095bdf791d5` | None. |
+| GPUI-003 | `test/gpui-accessibility-window` | `9475165f87fde04af2946ef9c6924763aee793a1` | None. |
+| GPUI-004 | `fix/gpui-spring-clock` | `eda586163221070da11fe58111145a5b0fd29d21` | None. |
+| GPUI-005 | `feat/gpui-inert` | `ea1ee1d96e733ef1b6af141095a7a020eee59694` | None. |
+| GPUI-006 | `feat/gpui-autoscroll-on-focus` | `c83ef4ddfe31ad0093640965703bcecfcc2ef0be` | GPUI-005. |
+| GPUI-007 | `feat/gpui-ordered-backdrop` | `1f55d0eaf4b55a88316ee1b4fb30bdb9a564e5d0`; previous U, not in D. | None. |
+| GPUI-008 | `feat/gpui-continuous-quad` | `91f103447160b013c67e74f60204f1dadd039b74`; previous U, not in D. | GPUI-007. |
+| GPUI-009 | `local/gpui-inactive-clear` | `271ec2547b5f81740cd1f1855ec647e50b98a852`; previous U, not in D. | GPUI-008, including GPUI-007. |
+| GPUI-010 | `local/gpui-010-native-popup` | `55681707aebe7b25b49ac5def83ed7378770f465` | None. |
+| GPUI-011 | `local/gpui-011-popup-decorations` | `1a4de687f39a50e9d63e1d9c42fd81d35dc1741d` | None. |
+| GPUI-012 | `fix/gpui-accessibility-focus-forwarding` | `fbda46eb567246237b231d9471bca40004aa987b` | None. |
+| GPUI-013 | `local/gpui-013-variable-font-weight` | `2fc16c433246e38c539eb57f318d57c5cec35edf` | None. |
 
 The local full source integration branch is `downstream/gpui` at D. Its published head remains the previous D until an explicit push. The [archived signing map](https://github.com/AprilNEA/gpui-alloy-archive/blob/3ec8404e11262fb038e15b583724e2a35809dfae/alloy-validation/20261003/signing-map.json) maps original topic commits and integration commits to their signed objects.
 
@@ -204,6 +209,7 @@ The local full source integration branch is `downstream/gpui` at D. Its publishe
 | GPUI-010 | Add native anchored popups and correct hidden-popup lifecycle handling. | Existing [PR #64353](https://github.com/zed-industries/zed/pull/64353); the local lifecycle fix has not updated that PR. | [native popup](crates/gpui_macos/tests/native_popup.rs), [popup example](crates/gpui/examples/popup.rs). |
 | GPUI-011 | Remove native decoration from untitled popup windows. | Existing [PR #64430](https://github.com/zed-industries/zed/pull/64430). | [popup decorations](crates/gpui_macos/tests/popup_decorations.rs). |
 | GPUI-012 | Forward native accessibility focus to the content view's focused control. | One fix PR; not submitted. | [accessibility focus](crates/gpui_macos/tests/accessibility_focus.rs). |
+| GPUI-013 | Render and lay out Linux variable fonts at the requested weight. | Adopts open [PR #62832](https://github.com/zed-industries/zed/pull/62832) by Ravi Arnan; the local follow-up that shapes at the instance weight is not in that PR. | [cosmic text tests](crates/gpui_wgpu/src/cosmic_text_system.rs). |
 
 Both existing PRs were open at the 2026-10-03 source audit. Recheck their current base, review, and CI status before an update. The migration must preserve these original PR refs:
 
@@ -218,30 +224,31 @@ The [fixed archive ledger](https://github.com/AprilNEA/gpui-alloy-archive/blob/3
 
 ## Standalone workspace projection
 
-S contains 26 complete crate directories, `assets/fonts`, and the root licenses. The source audit compared 430 production, resource, and license entries against D. All bytes and Git modes matched, including 27 symlinks. No selected file was missing or extra.
+S contains 26 complete crate directories, `assets/fonts`, and the root licenses. On the current U, the export closure adds `bench_metrics` and `gpui_ios` and no longer reaches `util` or `path`. The 20261130 source audit compared 423 production, resource, and license entries against D. All blob IDs and Git modes matched, including 27 symlinks. No selected file was missing or extra.
 
 The original export inventory contains 436 entries. That inventory also includes the generated root manifest and README, plus four preserved source controls. Keep the original inventory intact. Record standalone root changes separately.
 
 The standalone workspace preserves the source resolver, workspace package values, workspace lints, and 147 inherited dependency definitions. The root configuration has these deliberate changes:
 
 - Limit workspace members to the 26 required crates. Keep `tooling/perf` because `util_macros` requires that crate.
-- Keep only the four reachable crates.io patches listed below. Fix `calloop` to the commit already selected by the original lockfile.
+- Keep only the five reachable crates.io patches listed below. Drop each source patch that Cargo reports as unused in this workspace.
 - Keep the base development profile, its build override, and the base release profile. Omit Zed package overrides and the custom `dbg` and `release-fast` profiles.
-- Keep Rust `1.98.1`, the minimal toolchain profile, rustfmt, and Clippy. Omit editor components and additional compilation targets.
-- Keep shared Rust flags, `tokio_unstable`, Windows `windows_slim_errors`, and `MACOSX_DEPLOYMENT_TARGET = 10.15.7`.
+- Keep Rust `1.100.0`, the minimal toolchain profile, rustfmt, and Clippy. Omit editor components and additional compilation targets.
+- Keep shared Rust flags, `tokio_unstable`, Windows `windows_slim_errors`, and the upstream `MACOSX_DEPLOYMENT_TARGET = 12.0`.
 - Omit Zed command aliases, LiveKit static CRT flags, and the Linux libwebrtc linker setting.
 - Keep [rustfmt.toml](rustfmt.toml), [clippy.toml](clippy.toml), [ruff.toml](ruff.toml), and the existing check scripts. The Clippy script has no shear, typo, or protobuf checks.
 
 | Root patch | Resolved version | Fixed Git commit |
 | --- | --- | --- |
 | `async-process` | `2.5.0` | `0b6d6713570af61806e1e5cb40e0f757cb93fd9d` |
-| `async-task` | `4.7.1` | `b4486cd71e4e94fbda54ce6302444de14f4d190e` |
-| `calloop` | `0.14.3` | `eb6b4fd17b9af5ecc226546bdd04185391b3e265` |
+| `async-task` | `4.7.1` | `41fd3359c75e221bd8b187a8ee361aa309c1714c` |
+| `calloop` | `0.14.3` | `3759371fee14c40066d64777e2a36b6ffcc22590` |
 | `windows-capture` | `1.4.3` | `f0d6c1b6691db75461b732f6d5ff56eed002eeb9` |
+| `khronos-egl` | `6.0.0` | `42214b36347b108fd9630ca6254b96dde59e04fe` |
 
-The standalone lockfile retains 874 of the original 1,824 packages. No retained version, registry checksum, or Git commit changed. The only source-string change makes the existing `calloop` revision explicit. The smaller workspace removes 65 dependency edges from 40 retained packages and adds no edges. This is dependency pruning, not an identical full dependency graph.
+The 20261130 lockfile starts from the preserved source lockfile and is pruned with `cargo update --workspace`. It retains 832 of the source's 1,813 packages. Every retained entry has the same name, version, source, and checksum as the source lockfile, and Cargo added or updated no package. This is dependency pruning, not an identical full dependency graph.
 
-The audited root `Cargo.lock` has SHA-256 `f1b9fa1c2dd5ceabd9d3ff9a3e2b7aa8357d9b8ea25de9dd92126452af8b5547`. The preserved source lockfile has SHA-256 `9ff58114305da0bf66438fe64c571a64bfd65c05422960a20d4f2b1f20ff0e20`.
+The audited root `Cargo.lock` has SHA-256 `f92455bfff57ac124d37c7763b8c80e7b23d5f8566c8bc8d5a42c32bce8c91ef`. The preserved source lockfile has SHA-256 `cc92f0f922f30b1f0754f6e66d605f0e4d41f8deb1634c2c5e05b4094894f059`.
 
 The evidence directory is [docs/validation/20261003-standalone](docs/validation/20261003-standalone/). The [projection report](docs/validation/20261003-standalone/source-projection-review.md) and [structured comparison](docs/validation/20261003-standalone/source-projection-review.json) bind the source comparison to exact S. The `fixed_git_verification` record reads committed tree and blob objects. The record confirms that S has no parents, that the selected source matches D, and that the audited root configuration matches S.
 
@@ -320,7 +327,7 @@ Run the existing macOS suite from the standalone root:
 ./script/check
 ```
 
-[script/check](script/check) runs workspace formatting, workspace Clippy, the four GPUI library suites, scene tests, Metal tests, native window harnesses, and the popup example. The final continuous-corner invocation also checks compiled Metal shaders without `runtime_shaders`. The native harnesses require a macOS desktop session and Apple Metal.
+[script/check](script/check) runs workspace formatting, workspace Clippy, the four GPUI library suites, three native window harnesses, and the popup example. The GPUI-007 through GPUI-009 scene, Metal, and compiled-shader checks left the script with those patches. The native harnesses require a macOS desktop session and Apple Metal.
 
 The library suite uses one test thread. A historical parallel profiler failure remains in the [archive failure log](https://github.com/AprilNEA/gpui-alloy-archive/blob/3ec8404e11262fb038e15b583724e2a35809dfae/alloy-validation/20261003/gpui-parallel-failure.txt). Do not describe the default parallel suite as passing.
 
@@ -420,3 +427,45 @@ CUA inspected the running native application's `focusedUIElement` through the fo
 The [binary digest](docs/validation/20261003-focus/focus-fixed-binary.sha256) identifies the inspected `components` executable. The example exited after acceptance. Complete VoiceOver behavior, Chinese IME, host focus immediately after a cold launch, and frame budget acceptance remain unverified.
 
 The topic, D, S, V, and local snapshot tag contain embedded SSH signatures. The user waived local trust verification for this work. No new source, standalone, or consumer ref has been pushed. The local tag does not change the published `gpui-alloy/20261003.2` release or its dependency revision.
+
+## 20261130 sync record
+
+| Record | Value |
+| --- | --- |
+| U | `a733bee2450c64be92a98624aab0211795ceb3ab`, Zed `main` on 2026-11-30. |
+| Previous D | `f7ecd66e516734656bf72e2b6f876ec6d977c633`; previous published `downstream/gpui` head `d21987f81a013ec67945892506bcc6aae8a2db0f`. |
+| D | `586ca1f1bcfba933096515a63a8b408a4e392468` on `chore/gpui-sync-20261130`, local only. |
+| D construction | Topics cherry-picked with `-x` onto U, a regenerated notice commit for the 24 modified crate files, and a `-s ours` merge of the published `downstream/gpui`. The merge keeps the previous integration reachable so `downstream/gpui` can fast-forward; its tree equals the first parent. |
+| Source export digest | `7e9a8c92d81a0a9961a9ec40f0595ab66fc66c4bca6e29a30a04ece789b44d83`. |
+| Projection audit | 423 payload entries, including 27 symlinks, match D by path, Git mode, and blob ID. |
+| Snapshot tag | None. Create `gpui-alloy/20261130.N` after a consumer accepts an export of S. |
+
+### Topic adaptations
+
+- GPUI-005: removed the manual `IntoElement` implementation for `Inert`. Upstream added a blanket implementation for every `Element`.
+- GPUI-006: kept upstream's per-frame layout cache invalidation beside the focus generation capture, and renamed the test's `ScrollWheelEvent` to `ScrollEvent`.
+- GPUI-002: moved the regression test beside upstream's new input-preference tests. Upstream added an `input_preference` argument to `finish_dispatch_key_event`; intercepted keys still return before it.
+- GPUI-010: rewrote the window integration for upstream's objc2 migration. Window state is now `Rc`, so the popup holds `rc::Weak` references; popup ivars use `ClassBuilder` and are read through `AnyObject`. The native harness now waits up to four executor turns for the parent's native close, which upstream runs on a later turn than window removal. The leak assertion is unchanged.
+- GPUI-011: switched to objc2's `NSWindowStyleMask::Borderless` and `setHasShadow:` message.
+- GPUI-013: new. The topic cherry-picks [PR #62832](https://github.com/zed-industries/zed/pull/62832) head `522b0e2ac290da1f6e101f09eae3bb6958940b15` with authorship preserved, onto U. A follow-up commit shapes the primary span at the loaded instance's weight: the PR rasterizes the requested weight but still shapes at the face's default weight, so bold variable text was drawn at regular advances. The added layout test expects 64.0px at wght 100 and 89.6px at wght 900 for `AAAA` from the test font's documented advances, and failed with 71.68px for both before the follow-up. With Inter's variable font at 32px, `Hamburgefonstiv` measures 260.19px at 400 and 272.41px at 700, and the bold `H` rasterizes with 54% more ink. Retire GPUI-013 when U contains equivalent behavior, including layout at the requested weight.
+- GPUI-012: the source topic was recreated in `AprilNEA/zed`, because the previous topic never left the local source repository. The `CStr` class name is converted to `&str` for AccessKit, and the harness sets the new `use_display_p3` field.
+
+### Validation
+
+Environment: macOS 27.2 (`arm64`), Xcode 27.3, Rust and Cargo 1.100.0; see [environment.txt](docs/validation/20261130-sync/environment.txt) and [the standalone run environment](docs/validation/20261130-sync/environment-standalone.txt). Linux checks ran in an x86-64 Linux orb with the same toolchain.
+
+| Layer | Result | Evidence |
+| --- | --- | --- |
+| D on Linux | On final D: GPUI, WGPU, and Linux Clippy with `-D warnings` passed; 50 `gpui_wgpu` and 527 `gpui` library tests passed, the latter with one test thread. | [log](docs/validation/20261130-sync/integration-linux.log.gz) |
+| D on macOS | GPUI, Apple, and macOS Clippy passed; 650 library tests passed on D `da2b109d23`. On D `93978b6f37`, which differs from final D only by GPUI-013 in `gpui_wgpu` and its notices, `gpui_macos` Clippy, 29 library tests, the `native_popup`, `popup_decorations`, and `accessibility_focus` harnesses, and the popup example passed. Without the GPUI-012 forwarding call, the `accessibility_focus` harness fails on the new U. | [library log](docs/validation/20261130-sync/integration-macos-lib.log.gz), [native log](docs/validation/20261130-sync/integration-macos-native.log.gz) |
+| S, `./script/check` | Formatting and strict Clippy passed. The release library suite failed one test, `bounds_tree::tests::test_scaled_pixels_edge_values`. | [log](docs/validation/20261130-sync/standalone-check.log.gz) |
+| U, that test | The same test fails on unpatched U in release mode on macOS arm64 and passes in debug. Upstream added it in [#67443](https://github.com/zed-industries/zed/pull/67443); no newer upstream commit changes it. | [log](docs/validation/20261130-sync/upstream-bounds-tree-release.log.gz) |
+| S, remaining steps | With only that test skipped, 694 release library tests, including 47 `gpui_wgpu` tests,, all three native harnesses, and the popup example passed. This diagnostic does not change `script/check`. | [log](docs/validation/20261130-sync/standalone-check-skip-upstream-bounds-tree.log.gz) |
+
+The S check therefore does not exit with status 0. Accept S with this recorded upstream failure, or wait for an upstream fix. Do not weaken or skip the test in `script/check`.
+
+### Not done
+
+- No source, standalone, or consumer ref has been pushed. The published topic branches need archive tags before their heads move.
+- No consumer has imported this S. Cupertino stays on the previous snapshot because it needs GPUI-007 through GPUI-009.
+- The registry projector and its release inputs target the 0.1.x package family. The next registry release must update them for the new package set. Dropping the GPUI-007 through GPUI-009 public APIs requires version `0.2.0` under the version policy.

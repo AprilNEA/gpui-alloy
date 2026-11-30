@@ -1,0 +1,8 @@
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B123
+Xcode 27.3
+Build version 27C5035i
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+arm64
