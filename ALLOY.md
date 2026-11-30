@@ -466,6 +466,24 @@ The S check therefore does not exit with status 0. Accept S with this recorded u
 
 ### Not done
 
-- No source, standalone, or consumer ref has been pushed. The published topic branches need archive tags before their heads move.
 - No consumer has imported this S. Cupertino stays on the previous snapshot because it needs GPUI-007 through GPUI-009.
 - The registry projector and its release inputs target the 0.1.x package family. The next registry release must update them for the new package set. Dropping the GPUI-007 through GPUI-009 public APIs requires version `0.2.0` under the version policy.
+
+### Publication
+
+On 2026-11-30, signed annotated archive tags for the previous topic heads were pushed to `AprilNEA/zed` before any branch moved. Remote tag object IDs matched the local tags, and each tag resolves to the recorded previous head.
+
+| Archive tag | Previous head |
+| --- | --- |
+| `archive/gpui-001/20261130-1` | `9710df14519e1fedee1bdd8d16d57e712bcfb23c` |
+| `archive/gpui-002/20261130-1` | `98c107d7bcc00df80a64ca68385aaf332943a99a` |
+| `archive/gpui-003/20261130-1` | `0f31f3c56aa6cad679d2de3c36ec838d09610ea9` |
+| `archive/gpui-004/20261130-1` | `a1ab296fcd88f01900cc616d2b934564c95bf8c3` |
+| `archive/gpui-005/20261130-1` | `d09c26a6bf798eccc23e277450e1e8614f088a50` |
+| `archive/gpui-006/20261130-1` | `445e4f9af7b6da4b3dcd52db4e0374a7a8a9942d` |
+| `archive/gpui-010/20261130-1` | `459b3648bf99f6cc5cd149a6d3e695bb476f3fec` |
+| `archive/gpui-011/20261130-1` | `02c9bcf88b50768302b3ba95ca1cc8f52d345576` |
+
+One atomic push then moved the eight topic branches to the heads in the patch ledger, each with an explicit `--force-with-lease` on its previous head. The same push fast-forwarded `downstream/gpui` from `d21987f81a013ec67945892506bcc6aae8a2db0f` to D, and created `fix/gpui-accessibility-focus-forwarding`, `local/gpui-013-variable-font-weight`, and `chore/gpui-sync-20261130`. `chore/sync-20261130` in this repository carries S `9ca63224fd16565789a518f8fd53ff49b9eb8f9e` and the record commit `8c2588526f`. A fresh `git ls-remote` matched every pushed ref.
+
+The publication did not change `main`, `feat/release-0.1.1`, any existing tag, the GPUI-007 through GPUI-009 topics, or the original PR branches. The original GPUI-011 PR branch `fix/macos-popup-decorations` now points at `daf4b7d7bd`, not the `22df6ff9402b46943d5948e767b4c7ad493d69c3` recorded on 2026-10-03; it was updated outside this sync. Recheck PR #64430 before updating it.
