@@ -169,7 +169,13 @@ mod native {
             )
         })?;
         parent.update(cx, |_, window, _| window.remove_window())?;
-        cx.spawn(async |_| {}).await;
+        // The parent's native close runs on a later executor turn than its removal from GPUI.
+        for _ in 0..4 {
+            cx.spawn(async |_| {}).await;
+            if !cx.update(|cx| cx.windows().contains(&hidden.into())) {
+                break;
+            }
+        }
         ensure!(
             !cx.update(|cx| cx.windows().contains(&hidden.into())),
             "parent close leaked hidden popup"

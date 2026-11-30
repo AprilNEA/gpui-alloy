@@ -3,9 +3,9 @@
 //! Reveal newly focused descendants without retaining control of wheel scrolling.
 
 use crate::{
-    Context, Entity, FocusHandle, IntoElement, KeyBinding, Render, ScrollDelta, ScrollHandle,
-    ScrollWheelEvent, StyleRefinement, TestAppContext, VisualTestContext, Window, deferred, div,
-    inert, point, prelude::*, px,
+    Context, Entity, FocusHandle, IntoElement, KeyBinding, Render, ScrollDelta, ScrollEvent,
+    ScrollHandle, StyleRefinement, TestAppContext, VisualTestContext, Window, deferred, div, inert,
+    point, prelude::*, px,
 };
 
 actions!(
@@ -182,7 +182,7 @@ fn tab_reveals_a_cached_descendant_minimally_and_wheel_scrolling_stays_free(
         scroll.bounds().bottom()
     );
 
-    cx.simulate_event(ScrollWheelEvent {
+    cx.simulate_event(ScrollEvent {
         position: point(px(10.), px(50.)),
         delta: ScrollDelta::Pixels(point(px(0.), px(60.))),
         ..Default::default()

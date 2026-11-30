@@ -88,6 +88,7 @@ mod macos {
                     app_id: None,
                     window_min_size: None,
                     tabbing_identifier: None,
+                    use_display_p3: false,
                 },
             )?;
             let handle = window

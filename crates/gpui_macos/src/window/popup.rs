@@ -16,7 +16,7 @@ use objc2_foundation::{
 use parking_lot::Mutex;
 use std::{
     ptr::NonNull,
-    sync::{Arc, Weak},
+    rc::{Rc, Weak},
 };
 
 pub(super) struct MacPopup {
@@ -107,14 +107,14 @@ impl MacPopup {
         ))
     }
 
-    pub fn observe(&mut self, state: &Arc<Mutex<MacWindowState>>) -> Result<()> {
+    pub fn observe(&mut self, state: &Rc<Mutex<MacWindowState>>) -> Result<()> {
         let center = NSNotificationCenter::defaultCenter();
         // SAFETY: AppKit's notification names are immutable process-lifetime constants.
         let moved = unsafe { NSWindowDidMoveNotification };
         // SAFETY: AppKit's notification names are immutable process-lifetime constants.
         let resized = unsafe { NSWindowDidResizeNotification };
         for name in [moved, resized] {
-            let state = Arc::downgrade(state);
+            let state = Rc::downgrade(state);
             let callback = RcBlock::new(move |_: NonNull<NSNotification>| reposition(&state, None));
             // SAFETY: AppKit delivers window notifications on the main thread. The block
             // captures only a weak state and the observer is removed before window teardown.
@@ -131,7 +131,7 @@ impl MacPopup {
 
         // Hidden popups aren't attached to the parent yet: adding a native child would show it.
         let callback = RcBlock::new({
-            let state = Arc::downgrade(state);
+            let state = Rc::downgrade(state);
             move |_: NonNull<NSNotification>| dismiss(&state)
         });
         // SAFETY: AppKit posts this notification on the main thread. The observer is removed
@@ -148,7 +148,7 @@ impl MacPopup {
 
         if self.options.grab {
             let callback = RcBlock::new({
-                let state = Arc::downgrade(state);
+                let state = Rc::downgrade(state);
                 move |_: NonNull<NSNotification>| dismiss_if_shown(&state)
             });
             // SAFETY: AppKit posts application activation notifications on the main thread.
@@ -164,7 +164,7 @@ impl MacPopup {
 
             // A nonactivating panel can open while its application is already inactive, in
             // which case an outside click does not cause a resign-active notification.
-            let state = Arc::downgrade(state);
+            let state = Rc::downgrade(state);
             let callback = RcBlock::new(move |_: NonNull<NSEvent>| dismiss_if_shown(&state));
             self.mouse_monitor = Some(
                 NSEvent::addGlobalMonitorForEventsMatchingMask_handler(
@@ -219,20 +219,21 @@ pub(super) fn dismiss(state: &Weak<Mutex<MacWindowState>>) {
             }
             let native_window = state.native_window;
             drop(state);
-            // SAFETY: The state owns a live NSWindow, and the foreground executor is the main thread.
-            unsafe { cocoa::appkit::NSWindow::close(native_window) };
+            // SAFETY: The closed-state check guarantees a live NSWindow, and the foreground
+            // executor runs on the main thread.
+            unsafe { (*native_window.cast::<NSWindow>()).close() };
         })
         .detach();
 }
 
-pub(super) fn dismiss_on_escape(state: &Arc<Mutex<MacWindowState>>) -> bool {
+pub(super) fn dismiss_on_escape(state: &Rc<Mutex<MacWindowState>>) -> bool {
     if state
         .lock()
         .popup
         .as_ref()
         .is_some_and(|popup| popup.options.grab)
     {
-        dismiss(&Arc::downgrade(state));
+        dismiss(&Rc::downgrade(state));
         true
     } else {
         false
@@ -268,7 +269,7 @@ pub(super) fn reposition(
                 }
                 Err(error) => {
                     log::error!("could not reposition popup: {error:#}");
-                    dismiss(&Arc::downgrade(&state));
+                    dismiss(&Rc::downgrade(&state));
                 }
             }
         })
